@@ -91,6 +91,7 @@
       var lp = idx.lapses === undefined ? 0 : +r[idx.lapses];
       if (!front) { bad++; return; }
       if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) { bad++; return; }
+      if (due && dayKey(keyToDate(due)) !== due) { bad++; return; }
       cards.push({ front: front.slice(0, 200), back: back.slice(0, 300), due: due || dayKey(Date.now()),
         interval: iv > 0 ? iv : 0, reps: rp > 0 ? rp : 0, lapses: lp > 0 ? lp : 0 });
     });
