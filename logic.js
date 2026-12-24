@@ -61,6 +61,42 @@
     });
     return '\ufeff' + head + '\n' + lines.join('\n') + '\n';
   }
+
+  function parseCsv(text) {
+    var s = String(text || '').replace(/^\ufeff/, '');
+    var rows = [], cur = [], field = '', inQ = false;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if (inQ) {
+        if (ch === '"') { if (s[i + 1] === '"') { field += '"'; i++; } else inQ = false; }
+        else field += ch;
+      } else if (ch === '"') inQ = true;
+      else if (ch === ',') { cur.push(field); field = ''; }
+      else if (ch === '\n') { cur.push(field); field = ''; rows.push(cur); cur = []; }
+      else if (ch !== '\r') field += ch;
+    }
+    if (field !== '' || cur.length) { cur.push(field); rows.push(cur); }
+    rows = rows.filter(function (r) { return r.join('').trim() !== ''; });
+    if (!rows.length) return { cards: [], bad: 0, total: 0, noHeader: false };
+    var head = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+    var idx = {}; head.forEach(function (h, i) { idx[h] = i; });
+    if (idx.front === undefined) return { cards: [], bad: Math.max(rows.length - 1, 0), total: rows.length - 1, noHeader: true };
+    var cards = [], bad = 0;
+    rows.slice(1).forEach(function (r) {
+      var front = String(r[idx.front] === undefined ? '' : r[idx.front]).trim();
+      var back = String(idx.back === undefined ? '' : (r[idx.back] || '')).trim();
+      var due = String(idx.due === undefined ? '' : (r[idx.due] || '')).trim();
+      var iv = idx.interval_days === undefined ? 0 : +r[idx.interval_days];
+      var rp = idx.reviews === undefined ? 0 : +r[idx.reviews];
+      var lp = idx.lapses === undefined ? 0 : +r[idx.lapses];
+      if (!front) { bad++; return; }
+      if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) { bad++; return; }
+      cards.push({ front: front.slice(0, 200), back: back.slice(0, 300), due: due || dayKey(Date.now()),
+        interval: iv > 0 ? iv : 0, reps: rp > 0 ? rp : 0, lapses: lp > 0 ? lp : 0 });
+    });
+    return { cards: cards, bad: bad, total: rows.length - 1, noHeader: false };
+  }
+
   function normalize(raw) {
     var s = { cards: [], reviews: [] };
     if (raw && Array.isArray(raw.cards)) {
@@ -80,5 +116,5 @@
   }
   root.BITA = { toAr: toAr, toEn: toEn, arPlural: arPlural, count: count, U: U, STEPS: STEPS,
     dayKey: dayKey, addDays: addDays, keyToDate: keyToDate, newCard: newCard, review: review,
-    dueList: dueList, streak: streak, stats: stats, csv: csv, normalize: normalize, makeId: makeId };
+    dueList: dueList, streak: streak, stats: stats, csv: csv, normalize: normalize, parseCsv: parseCsv, makeId: makeId };
 })(window);

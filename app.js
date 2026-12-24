@@ -100,6 +100,38 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   });
 
+  $('#importBtn').addEventListener('click', function () { $('#importFile').click(); });
+
+  $('#importFile').addEventListener('change', function (ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onerror = function () { showErr('مش قادر أقرا الملف.'); ev.target.value = ''; };
+    reader.onload = function () {
+      var res;
+      try { res = B.parseCsv(reader.result); } catch (e) { showErr('الملف مش CSV صالح.'); ev.target.value = ''; return; }
+      if (res.noHeader) { showErr('الملف مفيهوش عمود front — استخدم ملف صدّرته بِطاقة.'); ev.target.value = ''; return; }
+      if (!res.cards.length) { showErr('مفيش صفوف صالحة في الملف' + (res.bad ? ' — ' + B.toAr(res.bad) + ' صف ناقص أو غلط' : '') + '.'); ev.target.value = ''; return; }
+      var seen = {};
+      state.cards.forEach(function (c) { seen[(String(c.front) + '|' + String(c.back)).toLowerCase()] = 1; });
+      var added = 0, dup = 0;
+      res.cards.forEach(function (c) {
+        var k = (c.front + '|' + c.back).toLowerCase();
+        if (seen[k]) { dup++; return; }
+        seen[k] = 1;
+        state.cards.push({ id: B.makeId(), front: c.front, back: c.back, due: c.due, interval: c.interval, reps: c.reps, lapses: c.lapses });
+        added++;
+      });
+      save(); showing = null; render();
+      var msg = 'استوردت ' + B.toAr(added) + ' بطاقة';
+      if (dup) msg += ' · تجاهلت ' + B.toAr(dup) + ' مكررة';
+      if (res.bad) msg += ' · رفضت ' + B.toAr(res.bad) + ' صف ناقص أو غلط';
+      showErr(msg + '.');
+      ev.target.value = '';
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+
   render();
   if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 })();
