@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بِطاقة — بطاقات مراجعة على جهازك</title>
+<meta name="description" content="بطاقات مراجعة بجدول متباعد: ضيف بطاقة، راجع المستحق النهاردة، وقول صعبة أو كويسة أو سهلة. بلا حساب، بلا إعلانات، بلا صلاحيات، ويعمل بدون إنترنت.">
+<meta name="theme-color" content="#1f5c34">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <img src="icon.svg" alt="" width="36" height="36">
+  <div><h1>بِطاقة</h1><p class="tag">بطاقات مراجعة متباعدة</p></div>
+</header>
+<main>
+  <p class="note" role="note"><b>المراجعة المتباعدة تقدير بسيط.</b> كل بطاقة بترجع بعد فترة حسب تقييمك (صعبة/كويسة/سهلة) — ده مش جدول مثالي، بس بيمنع إنك تنسى.</p>
+
+  <section class="card review" id="reviewBox">
+    <div class="rhead"><span id="dueLine">…</span></div>
+    <div id="cardArea"></div>
+  </section>
+
+  <section class="card">
+    <h2>بطاقة جديدة</h2>
+    <form id="form" autocomplete="off">
+      <label class="field">الوجه (السؤال)
+        <input id="front" maxlength="200" placeholder="مثال: ما عاصمة مصر؟">
+      </label>
+      <label class="field">الظهر (الإجابة)
+        <input id="back" maxlength="300" placeholder="القاهرة">
+      </label>
+      <button class="primary" type="submit">ضيف البطاقة</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>الحالة</h2>
+    <div id="stats"></div>
+  </section>
+
+  <section class="card">
+    <h2>كل البطاقات</h2>
+    <ul class="list" id="list"></ul>
+    <div class="actions"><button id="export" class="ghost" type="button">صدّر CSV</button></div>
+  </section>
+</main>
+<footer>
+  <a href="privacy.html">الخصوصية</a> · <a href="licenses.html">الرخص</a> · بِطاقة — كل حاجة على جهازك.
+</footer>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
